@@ -9,7 +9,7 @@
 <div align="center">
 
 [![Fork of viu-media/viu](https://img.shields.io/badge/fork%20of-viu--media%2Fviu-blue?logo=github)](https://github.com/viu-media/viu)
-[![Last commit](https://img.shields.io/github/last-commit/NehemiahAklil/neoviu)](https://github.com/NehemiahAklil/neoviu/commits/master)
+[![Last commit](https://img.shields.io/github/last-commit/andr515i/neoviu)](https://github.com/andr515i/neoviu/commits/master)
 [![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue)](LICENSE)
 
 </div>
@@ -47,7 +47,7 @@
 
 ## About neoviu
 
-nviu continues [Viu](https://github.com/viu-media/viu), the terminal anime client created by [Benexl](https://github.com/Benexl) and its contributors. nviu installs the `nviu` command. On its first run it copies your existing Viu configuration, logins, and local data, so an existing Viu setup carries over.
+nviu continues [Viu](https://github.com/viu-media/viu), the terminal anime client created by [Benexl](https://github.com/Benexl) and its contributors. This repository builds on the nviu fork started by [NehemiahAklil](https://github.com/NehemiahAklil/neoviu), whose provider repairs and research are described below. nviu installs the `nviu` command. On its first run it copies your existing Viu configuration, logins, and local data, so an existing Viu setup carries over.
 
 > [!NOTE]
 > nviu is in alpha (currently `0.0.8a1`). Expect rough edges, and please report issues.
@@ -126,13 +126,13 @@ The install script sets up [**uv**](https://github.com/astral-sh/uv) (and a comp
 **Linux, macOS, and Termux:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NehemiahAklil/neoviu/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/andr515i/neoviu/master/install.sh | bash
 ```
 
 **Windows (PowerShell):**
 
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/NehemiahAklil/neoviu/master/install.ps1 | iex"
+powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/andr515i/neoviu/master/install.ps1 | iex"
 ```
 
 Run the same command again to update to the latest version. Then open a new terminal and run `nviu --help`.
@@ -141,10 +141,10 @@ The script accepts a few options (on Windows, download `install.ps1` and use `-R
 
 ```bash
 # Install a specific branch, tag, or commit
-curl -fsSL https://raw.githubusercontent.com/NehemiahAklil/neoviu/master/install.sh | bash -s -- --ref my-branch
+curl -fsSL https://raw.githubusercontent.com/andr515i/neoviu/master/install.sh | bash -s -- --ref my-branch
 
 # Choose the extras yourself (default: standard,tui)
-curl -fsSL https://raw.githubusercontent.com/NehemiahAklil/neoviu/master/install.sh | bash -s -- --extras download,tui
+curl -fsSL https://raw.githubusercontent.com/andr515i/neoviu/master/install.sh | bash -s -- --extras download,tui
 ```
 
 > [!NOTE]
@@ -155,7 +155,7 @@ curl -fsSL https://raw.githubusercontent.com/NehemiahAklil/neoviu/master/install
 Running the script from inside a checkout installs that checkout, including uncommitted changes, instead of the GitHub version:
 
 ```bash
-git clone https://github.com/NehemiahAklil/neoviu.git
+git clone https://github.com/andr515i/neoviu.git
 cd neoviu
 ./install.sh             # installs this checkout as the `nviu` command
 ./install.sh --editable  # same, but code edits take effect without reinstalling
@@ -169,20 +169,20 @@ If you'd rather run the commands yourself:
 
 ```bash
 # Install with all optional features for the full experience
-uv tool install "nviu[standard,tui] @ git+https://github.com/NehemiahAklil/neoviu.git"
+uv tool install "nviu[standard,tui] @ git+https://github.com/andr515i/neoviu.git"
 
 # Or, pick and choose the extras you need:
-uv tool install "nviu @ git+https://github.com/NehemiahAklil/neoviu.git"  # Core functionality only
-uv tool install "nviu[download] @ git+https://github.com/NehemiahAklil/neoviu.git"  # For advanced downloading with yt-dlp
-uv tool install "nviu[discord] @ git+https://github.com/NehemiahAklil/neoviu.git"   # For Discord Rich Presence
-uv tool install "nviu[notifications] @ git+https://github.com/NehemiahAklil/neoviu.git" # For desktop notifications
-uv tool install "nviu[tui] @ git+https://github.com/NehemiahAklil/neoviu.git"       # For the grid interface (nviu tui)
+uv tool install "nviu @ git+https://github.com/andr515i/neoviu.git"  # Core functionality only
+uv tool install "nviu[download] @ git+https://github.com/andr515i/neoviu.git"  # For advanced downloading with yt-dlp
+uv tool install "nviu[discord] @ git+https://github.com/andr515i/neoviu.git"   # For Discord Rich Presence
+uv tool install "nviu[notifications] @ git+https://github.com/andr515i/neoviu.git" # For desktop notifications
+uv tool install "nviu[tui] @ git+https://github.com/andr515i/neoviu.git"       # For the grid interface (nviu tui)
 ```
 
 To update nviu to the latest commit, run the same install command with `--reinstall`:
 
 ```bash
-uv tool install --reinstall "nviu[standard,tui] @ git+https://github.com/NehemiahAklil/neoviu.git"
+uv tool install --reinstall "nviu[standard,tui] @ git+https://github.com/andr515i/neoviu.git"
 ```
 
 To uninstall: `uv tool uninstall nviu`.
@@ -258,7 +258,7 @@ pip install pydantic --extra-index-url https://termux-user-repository.github.io/
 
 # now you can install nviu (git is required to install from the repository)
 pkg install git
-pip install "nviu @ git+https://github.com/NehemiahAklil/neoviu.git"
+pip install "nviu @ git+https://github.com/andr515i/neoviu.git"
 
 # === optional deps ===
 # if you have reach here awesome lol :)
@@ -318,13 +318,13 @@ pkg install chafa
 #### Using pipx (for isolated environments)
 
 ```bash
-pipx install "nviu[standard] @ git+https://github.com/NehemiahAklil/neoviu.git"
+pipx install "nviu[standard] @ git+https://github.com/andr515i/neoviu.git"
 ```
 
 #### Using pip
 
 ```bash
-pip install "nviu[standard] @ git+https://github.com/NehemiahAklil/neoviu.git"
+pip install "nviu[standard] @ git+https://github.com/andr515i/neoviu.git"
 ```
 
 </details>
@@ -335,7 +335,7 @@ pip install "nviu[standard] @ git+https://github.com/NehemiahAklil/neoviu.git"
   Requires [Git](https://git-scm.com/), [Python 3.11+](https://www.python.org/), and [uv](https://astral.sh/blog/uv).
 
   ```bash
-  git clone https://github.com/NehemiahAklil/neoviu.git --depth 1
+  git clone https://github.com/andr515i/neoviu.git --depth 1
   cd neoviu
   ./install.sh   # or: uv tool install ".[standard,tui]"
   nviu --version

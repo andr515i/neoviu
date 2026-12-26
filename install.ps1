@@ -1,6 +1,6 @@
 # nviu installer for Windows.
 #
-#   powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/NehemiahAklil/neoviu/master/install.ps1 | iex"
+#   powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/andr515i/neoviu/master/install.ps1 | iex"
 #
 # To pass options, download the script first:
 #   .\install.ps1 [-Ref <branch|tag|commit>] [-Extras "standard,tui"] [-Local] [-Remote] [-Editable]
@@ -13,7 +13,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 
-$RepoUrl = "https://github.com/NehemiahAklil/neoviu.git"
+$RepoUrl = "https://github.com/andr515i/neoviu.git"
 $FallbackExtras = "download,lxml,discord,tui"
 
 function Info($msg) { Write-Host "==> $msg" -ForegroundColor Blue }

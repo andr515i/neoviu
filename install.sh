@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # nviu installer for Linux, macOS, and Termux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/NehemiahAklil/neoviu/master/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/andr515i/neoviu/master/install.sh | bash
 #
 # Run from a clone (./install.sh) to install that checkout instead of GitHub.
 # Options (pass after `bash -s --` when piping):
@@ -13,7 +13,7 @@
 #   -h, --help                 show this help
 set -euo pipefail
 
-REPO_URL="https://github.com/NehemiahAklil/neoviu.git"
+REPO_URL="https://github.com/andr515i/neoviu.git"
 REF="master"
 EXTRAS="standard,tui"
 # Extras to try when the requested set fails to build (dbus-python, which

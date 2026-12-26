@@ -16,7 +16,7 @@ USER_NAME = os.environ.get("USERNAME", os.environ.get("USER", "User"))
 
 __version__ = metadata.version(PROJECT_NAME)
 
-AUTHOR = "NehemiahAklil"
+AUTHOR = "andr515i"
 REPO_NAME = "neoviu"
 GIT_REPO = "github.com"
 GIT_PROTOCOL = "https://"
