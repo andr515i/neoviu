@@ -58,8 +58,11 @@ STREAM_PREFERRED_WATCH_HISTORY = (
     "Which watch history to prioritize: local file or remote AniList progress."
 )
 STREAM_AUTO_SKIP = (
-    "Automatically skip openings and endings, using timestamps from AniSkip"
+    "Automatically skip openings, endings and recaps, using timestamps from AniSkip"
     " (aniskip.com). Needs use_ipc. Toggle while watching with Shift+K."
+)
+STREAM_AUTO_SKIP_RECAP = (
+    "With auto_skip on, also skip 'previously on' recaps at the start of an episode."
 )
 STREAM_EPISODE_COMPLETE_AT = (
     "Percentage of an episode to watch before it's marked as complete."

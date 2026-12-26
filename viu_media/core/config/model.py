@@ -265,6 +265,10 @@ class StreamConfig(BaseModel):
         default=defaults.STREAM_AUTO_SKIP,
         description=desc.STREAM_AUTO_SKIP,
     )
+    auto_skip_recap: bool = Field(
+        default=defaults.STREAM_AUTO_SKIP_RECAP,
+        description=desc.STREAM_AUTO_SKIP_RECAP,
+    )
     episode_complete_at: int = Field(
         default=defaults.STREAM_EPISODE_COMPLETE_AT,
         ge=0,

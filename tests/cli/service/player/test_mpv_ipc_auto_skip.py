@@ -138,3 +138,14 @@ def test_landing_in_the_opening_while_paused_still_skips(clock) -> None:
     clock[0] += 1
     player._skip_if_inside_interval(player.player_state.stop_time_secs)
     assert seeks(player) == [198.8]
+
+
+@pytest.mark.parametrize(("skip_recap", "expected"), [(True, [90.9]), (False, [])])
+def test_recaps_follow_their_own_setting(skip_recap: bool, expected: list) -> None:
+    config = StreamConfig(auto_skip=True, auto_skip_recap=skip_recap)
+    player = MpvIPCPlayer(config)
+    player.ipc_client = MagicMock()
+    player.player_state = PlayerState(config, "naruto", "50")
+    player._skip_intervals = [SkipInterval("recap", 0.5, 90.9)]
+    time_pos(player, 1)
+    assert seeks(player) == expected

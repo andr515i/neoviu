@@ -17,12 +17,13 @@ ANISKIP_URL = "https://api.aniskip.com/v2/skip-times/{mal_id}/{episode}"
 ANILIST_URL = "https://graphql.anilist.co"
 TIMEOUT = 10
 
-SkipKind = Literal["opening", "ending"]
+SkipKind = Literal["opening", "ending", "recap"]
 _KINDS: dict[str, SkipKind] = {
     "op": "opening",
     "mixed-op": "opening",
     "ed": "ending",
     "mixed-ed": "ending",
+    "recap": "recap",
 }
 
 
@@ -36,7 +37,7 @@ class SkipInterval:
 def fetch_skip_intervals(
     mal_id: int, episode: str, episode_length: float = 0
 ) -> list[SkipInterval]:
-    """Return the opening and ending intervals for one episode.
+    """Return the opening, ending and recap intervals for one episode.
 
     episode_length lets AniSkip prefer timestamps submitted for a video of
     the same length; 0 accepts any submission. Returns [] when nothing is

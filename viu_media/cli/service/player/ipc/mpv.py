@@ -755,6 +755,8 @@ class MpvIPCPlayer(BaseIPCPlayer):
         for interval in self._skip_intervals:
             if interval in self._skipped:
                 continue
+            if interval.kind == "recap" and not self.stream_config.auto_skip_recap:
+                continue
             # Leave a little room so a skip that lands on the interval's end
             # doesn't fire again.
             if interval.start <= position < interval.end - 1:

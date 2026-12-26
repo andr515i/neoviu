@@ -7,7 +7,9 @@ from viu_media.libs.aniskip import SkipInterval, fetch_skip_intervals, find_mal_
 ANISKIP = re.compile(r"https://api\.aniskip\.com/v2/skip-times/37984/3\?.*")
 
 
-def test_fetch_returns_openings_and_endings_in_order(httpx_mock: HTTPXMock) -> None:
+def test_fetch_returns_recaps_openings_and_endings_in_order(
+    httpx_mock: HTTPXMock,
+) -> None:
     httpx_mock.add_response(
         url=ANISKIP,
         json={
@@ -24,6 +26,7 @@ def test_fetch_returns_openings_and_endings_in_order(httpx_mock: HTTPXMock) -> N
     )
 
     assert fetch_skip_intervals(37984, "3", 1421.5) == [
+        SkipInterval("recap", 0, 30),
         SkipInterval("opening", 108.8, 198.8),
         SkipInterval("ending", 1193.4, 1283.4),
     ]
