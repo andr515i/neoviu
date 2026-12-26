@@ -460,7 +460,7 @@ nviu includes a robust background downloading system.
 
     ```bash
     # Add episodes 1-12 of Jujutsu Kaisen to the download queue
-    nviu queue add -t "Jujutsu Kaisen" -r "0:12"
+    nviu queue add -t "Jujutsu Kaisen" -r "1-12"
     ```
 
 2. **Start the worker process:**
@@ -485,7 +485,7 @@ These commands are designed for automation and quick, non-interactive tasks.
 nviu download -t "One Piece" -r "-5"
 
 # Download episodes 1 to 24, merge subtitles, and clean up original files
-nviu download -t "Jujutsu Kaisen" -r "0:24" --merge --clean
+nviu download -t "Jujutsu Kaisen" -r "1-24" --merge --clean
 ```
 
 #### `search` (Binging) Examples
@@ -496,6 +496,10 @@ nviu search -t "Attack on Titan" -r ":"
 
 # Watch the latest episode directly
 nviu search -t "My Hero Academia" -r "-1"
+
+# Watch episode 3, or episodes 3 to 5
+nviu search -t "So I'm a Spider, So What?" -r 3
+nviu search -t "So I'm a Spider, So What?" -r 3-5
 ```
 
 ### Providers and Live-Site Restrictions
@@ -515,13 +519,13 @@ The HiAnime implementation independently follows the current protocols documente
 Choose a provider explicitly when another site is unavailable. Episode ranges use zero-based indices, so `0:1` selects only the first episode:
 
 ```bash
-nviu --provider hianime search -t "Naruto" -r "0:1"
+nviu --provider hianime search -t "Naruto" -r "1"
 
 # Select the alternative HiAnime host explicitly.
-nviu --provider hianime --server megaplay search -t "Naruto" -r "0:1"
+nviu --provider hianime --server megaplay search -t "Naruto" -r "1"
 
 # Use the additional AniPub catalogue, including dubbed episodes.
-nviu --provider anipub --translation-type dub search -t "Death Note" -r "0:1"
+nviu --provider anipub --translation-type dub search -t "Death Note" -r "1"
 ```
 
 Quality preferences accept positive numeric values, including nonstandard upstream resolutions such as `--quality 800`. If the preferred quality is unavailable, nviu selects the provider's top-ranked stream without changing your saved preference.

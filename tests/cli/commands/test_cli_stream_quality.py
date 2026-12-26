@@ -92,7 +92,7 @@ def test_search_auto_selects_the_closest_title_without_prompting() -> None:
         patch("viu_media.cli.commands.search.stream_anime") as stream,
     ):
         result = CliRunner().invoke(
-            search, ["-t", "so i'm a spider so what", "-r", "2:3"], obj=config
+            search, ["-t", "so i'm a spider so what", "-r", "3"], obj=config
         )
 
     assert result.exit_code == 0, result.output

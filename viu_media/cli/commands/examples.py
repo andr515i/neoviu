@@ -15,19 +15,18 @@ download = """
   # latest 5
   nviu download -t <anime-title> -t <anime-title> -r '-5'
 \b
-  # Download specific episode range
-  # be sure to observe the range Syntax
-  nviu download -t <anime-title> -r '<episodes-start>:<episodes-end>:<step>'
+  # download episode 3
+  nviu download -t <anime-title> -r 3
 \b
-  nviu download -t <anime-title> -r '<episodes-start>:<episodes-end>'
+  # download episodes 3 to 7 (inclusive)
+  nviu download -t <anime-title> -r 3-7
 \b
-  nviu download -t <anime-title> -r '<episodes-start>:'
+  # download episode 13 onwards, or up to episode 12
+  nviu download -t <anime-title> -r 13-
+  nviu download -t <anime-title> -r :12
 \b
-  nviu download -t <anime-title> -r ':<episodes-end>'
-\b
-  # download specific episode
-  # remember python indexing starts at 0
-  nviu download -t <anime-title> -r '<episode-1>:<episode>'
+  # combine ranges with commas
+  nviu download -t <anime-title> -r 1,4-6
 \b
   # merge subtitles with ffmpeg to mkv format; hianime tends to give subs as separate files
   # and dont prompt for anything
@@ -58,13 +57,10 @@ search = """
   # watch latest episode
   nviu search -t <anime-title> -r '-1'
 \b
-  # binge a specific episode range with this command
-  # be sure to observe the range Syntax
-  nviu search -t <anime-title> -r '<start>:<stop>'
+  # watch episode 3, then episodes 3 to 5 (inclusive)
+  nviu search -t <anime-title> -r 3
+  nviu search -t <anime-title> -r 3-5
 \b
-  nviu search -t <anime-title> -r '<start>:<stop>:<step>'
-\b
-  nviu search -t <anime-title> -r '<start>:'
-\b
-  nviu search -t <anime-title> -r ':<end>'
+  # binge from episode 13 onwards
+  nviu search -t <anime-title> -r 13-
 """

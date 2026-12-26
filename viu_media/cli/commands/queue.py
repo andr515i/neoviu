@@ -1,4 +1,5 @@
 import click
+from viu_media.cli.utils.parser import RANGE_HELP
 from viu_media.core.config import AppConfig
 from viu_media.core.exceptions import ViuError
 from viu_media.libs.media_api.types import (
@@ -61,7 +62,7 @@ from viu_media.libs.media_api.types import (
     "--episode-range",
     "-r",
     required=True,
-    help="Range of episodes to queue (e.g., '1-10', '5', '8:12').",
+    help=RANGE_HELP,
 )
 @click.option(
     "--yes",

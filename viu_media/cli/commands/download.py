@@ -2,6 +2,8 @@ from typing import TYPE_CHECKING
 
 import click
 
+from viu_media.cli.utils.parser import RANGE_HELP
+
 from ...core.config import AppConfig
 from ...core.exceptions import ViuError
 from ..utils.completion import anime_titles_shell_complete
@@ -50,7 +52,7 @@ if TYPE_CHECKING:
 @click.option(
     "--episode-range",
     "-r",
-    help="A range of episodes to download (start-end)",
+    help=RANGE_HELP,
 )
 @click.option(
     "--file",

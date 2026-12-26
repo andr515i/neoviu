@@ -1,6 +1,8 @@
 from typing import TYPE_CHECKING, Dict, List
 
 import click
+
+from viu_media.cli.utils.parser import RANGE_HELP
 from viu_media.cli.utils.completion import anime_titles_shell_complete
 from viu_media.core.config import AppConfig
 from viu_media.core.exceptions import ViuError
@@ -101,7 +103,7 @@ if TYPE_CHECKING:
 @click.option(
     "--episode-range",
     "-r",
-    help="Range of episodes to download (e.g., '1-10', '5', '8:12'). Required.",
+    help=RANGE_HELP,
     required=True,
 )
 @click.option(

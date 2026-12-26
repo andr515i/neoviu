@@ -1,134 +1,110 @@
-"""Episode range parsing utilities for Viu CLI commands."""
+"""Episode range parsing utilities for nviu CLI commands."""
 
 from typing import Iterator
+
+RANGE_HELP = (
+    "Episodes by number: '3', '3-5' or '3:5' (inclusive), '3-' or '3:' (3 "
+    "onwards), ':5', ':' (all), '1:12:2' (every 2nd), '-1' (latest), '-3' "
+    "(latest 3). Combine with commas: '1,4-6'."
+)
 
 
 def parse_episode_range(
     episode_range_str: str | None, available_episodes: list[str]
 ) -> Iterator[str]:
-    """
-    Parse an episode range string and return an iterator of episode numbers.
+    """Select episodes by episode number.
 
-    This function handles various episode range formats:
-    - Single episode: "5" -> episodes from index 5 onwards
-    - Range with start and end: "5:10" -> episodes from index 5 to 10 (exclusive)
-    - Range with step: "5:10:2" -> episodes from index 5 to 10 with step 2
-    - Start only: "5:" -> episodes from index 5 onwards
-    - End only: ":10" -> episodes from beginning to index 10
-    - All episodes: ":" -> all episodes
+    Ranges are inclusive and use the episode numbers the provider lists,
+    not positions in that list:
 
-    Args:
-        episode_range_str: The episode range string to parse (e.g., "5:10", "5:", ":10", "5")
-        available_episodes: List of available episode numbers/identifiers
-
-    Returns:
-        Iterator over the selected episode numbers
+    >>> episodes = [str(n) for n in range(1, 11)]
+    >>> list(parse_episode_range("3", episodes))
+    ['3']
+    >>> list(parse_episode_range("3-5", episodes))
+    ['3', '4', '5']
+    >>> list(parse_episode_range("8:", episodes))
+    ['8', '9', '10']
+    >>> list(parse_episode_range("1:7:3", episodes))
+    ['1', '4', '7']
+    >>> list(parse_episode_range("-2", episodes))
+    ['9', '10']
+    >>> list(parse_episode_range("1,4-5", episodes))
+    ['1', '4', '5']
 
     Raises:
-        ValueError: If the episode range format is invalid
-        IndexError: If the specified indices are out of range
-
-    Examples:
-        >>> episodes = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
-        >>> list(parse_episode_range("2:5", episodes))
-        ['3', '4', '5']
-        >>> list(parse_episode_range("5:", episodes))
-        ['6', '7', '8', '9', '10']
-        >>> list(parse_episode_range(":3", episodes))
-        ['1', '2', '3']
-        >>> list(parse_episode_range("2:8:2", episodes))
-        ['3', '5', '7']
+        ValueError: If the range is malformed or selects no episode.
     """
-    if not episode_range_str:
-        # No range specified, return all episodes
-        return iter(available_episodes)
-
-    # Sort episodes numerically for consistent ordering
     episodes = sorted(available_episodes, key=float)
+    if not episode_range_str or not episode_range_str.strip():
+        return iter(episodes)
 
-    if ":" in episode_range_str:
-        # Handle colon-separated ranges
-        parts = episode_range_str.split(":")
+    selected: list[str] = []
+    for part in episode_range_str.split(","):
+        for episode in _select(part.strip(), episodes, episode_range_str):
+            if episode not in selected:
+                selected.append(episode)
+    if not selected:
+        raise ValueError(
+            f"No available episode matches '{episode_range_str}'. "
+            f"Available: {_describe(episodes)}."
+        )
+    return iter(selected)
 
-        if len(parts) == 3:
-            # Format: start:end:step
-            start_str, end_str, step_str = parts
-            if not all([start_str, end_str, step_str]):
-                raise ValueError(
-                    f"Invalid episode range format: '{episode_range_str}'. "
-                    "When using 3 parts (start:end:step), all parts must be non-empty."
-                )
 
-            try:
-                start_idx = int(start_str)
-                end_idx = int(end_str)
-                step = int(step_str)
-
-                if step <= 0:
-                    raise ValueError("Step value must be positive")
-
-                return iter(episodes[start_idx:end_idx:step])
-            except ValueError as e:
-                if "invalid literal" in str(e):
-                    raise ValueError(
-                        f"Invalid episode range format: '{episode_range_str}'. "
-                        "All parts must be valid integers."
-                    ) from e
-                raise
-
-        elif len(parts) == 2:
-            # Format: start:end or start: or :end
-            start_str, end_str = parts
-
-            if start_str and end_str:
-                # Both start and end specified: start:end
-                try:
-                    start_idx = int(start_str)
-                    end_idx = int(end_str)
-                    return iter(episodes[start_idx:end_idx])
-                except ValueError as e:
-                    raise ValueError(
-                        f"Invalid episode range format: '{episode_range_str}'. "
-                        "Start and end must be valid integers."
-                    ) from e
-
-            elif start_str and not end_str:
-                # Only start specified: start:
-                try:
-                    start_idx = int(start_str)
-                    return iter(episodes[start_idx:])
-                except ValueError as e:
-                    raise ValueError(
-                        f"Invalid episode range format: '{episode_range_str}'. "
-                        "Start must be a valid integer."
-                    ) from e
-
-            elif not start_str and end_str:
-                # Only end specified: :end
-                try:
-                    end_idx = int(end_str)
-                    return iter(episodes[:end_idx])
-                except ValueError as e:
-                    raise ValueError(
-                        f"Invalid episode range format: '{episode_range_str}'. "
-                        "End must be a valid integer."
-                    ) from e
-
-            else:
-                # Both empty: ":"
-                return iter(episodes)
-        else:
-            raise ValueError(
-                f"Invalid episode range format: '{episode_range_str}'. "
-                "Too many colon separators."
-            )
-    else:
-        # Single number: start from that index onwards
+def _select(part: str, episodes: list[str], whole: str) -> list[str]:
+    def number(text: str) -> float:
         try:
-            start_idx = int(episode_range_str)
-            return iter(episodes[start_idx:])
-        except ValueError as e:
+            return float(text)
+        except ValueError:
             raise ValueError(
-                f"Invalid episode range format: '{episode_range_str}'. "
-                "Must be a valid integer."
-            ) from e
+                f"Invalid episode range '{whole}': '{text}' is not an episode number. "
+                + RANGE_HELP
+            ) from None
+
+    if not part:
+        raise ValueError(f"Invalid episode range '{whole}': empty part. " + RANGE_HELP)
+
+    # '-N': the latest N episodes.
+    if part.startswith("-"):
+        count = number(part[1:])
+        if not count.is_integer() or count < 1:
+            raise ValueError(
+                f"Invalid episode range '{whole}': '{part}' must be a whole "
+                "number of latest episodes."
+            )
+        return episodes[-int(count) :]
+
+    step = 1
+    if ":" in part:
+        pieces = part.split(":")
+        if len(pieces) > 3:
+            raise ValueError(
+                f"Invalid episode range '{whole}': too many ':'. " + RANGE_HELP
+            )
+        start_text, end_text = pieces[0], pieces[1]
+        if len(pieces) == 3:
+            step_value = number(pieces[2])
+            if not step_value.is_integer() or step_value < 1:
+                raise ValueError(
+                    f"Invalid episode range '{whole}': the step must be a whole "
+                    "number of 1 or more."
+                )
+            step = int(step_value)
+    elif "-" in part:
+        start_text, end_text = part.split("-", 1)
+    else:
+        target = number(part)
+        return [episode for episode in episodes if float(episode) == target]
+
+    start = number(start_text) if start_text else float("-inf")
+    end = number(end_text) if end_text else float("inf")
+    in_range = [episode for episode in episodes if start <= float(episode) <= end]
+    return in_range[::step]
+
+
+def _describe(episodes: list[str]) -> str:
+    if not episodes:
+        return "none"
+    if len(episodes) <= 6:
+        return ", ".join(episodes)
+    return f"{episodes[0]}–{episodes[-1]} ({len(episodes)} episodes)"
