@@ -12,7 +12,6 @@ logger = logging.getLogger(__name__)
 PROVIDERS_AVAILABLE = {
     "hianime": "provider.HiAnime",
     "animex": "provider.Animex",
-    "animeunity": "provider.AnimeUnity",
 }
 
 

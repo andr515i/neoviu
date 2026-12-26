@@ -77,7 +77,7 @@ def provider_title_to_media_api_title(provider_title: str, provider_name: str) -
 
     Args:
         provider_title: The title as it appears on the provider
-        provider_name: The name of the provider (e.g., "hianime", "animeunity")
+        provider_name: The name of the provider (e.g., "hianime", "animex")
 
     Returns:
         The normalized media API title, or the original title if no mapping exists
@@ -126,7 +126,7 @@ def media_api_title_to_provider_title(media_api_title: str, provider_name: str) 
 
     Args:
         media_api_title: The title as it appears in the media API (e.g., AniList)
-        provider_name: The name of the provider (e.g., "hianime", "animeunity")
+        provider_name: The name of the provider (e.g., "hianime", "animex")
 
     Returns:
         The provider-specific title, or the original title if no mapping exists

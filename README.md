@@ -74,11 +74,11 @@ We also looked at [Seanime](https://github.com/5rahim/seanime), but it's a self-
 
 ani-cli and curd are GPL-3.0 projects, while nviu stays in the public domain under the Unlicense. For that reason, nviu reimplements the site protocols they document in Python and doesn't copy their code.
 
-We then repaired AnimeUnity against its current site and removed every provider that no longer works, rather than leaving broken choices in the menus.
+We then removed every provider that no longer works, rather than leaving broken choices in the menus, and added animex as a second source.
 
 ### What's Different From Viu
 
-- **Working providers:** `hianime` (the default), `animex`, and `animeunity`. See [Providers and Live-Site Restrictions](#providers-and-live-site-restrictions).
+- **Working providers:** `hianime` (the default) and `animex`. See [Providers and Live-Site Restrictions](#providers-and-live-site-restrictions).
 - **Config migration:** Saved configurations that select a removed provider or server switch to HiAnime and `TOP`, with a notice.
 - **Any video height:** The quality setting accepts values such as `800`. When the preferred height is unavailable, nviu plays the provider's top-ranked stream.
 - **Reliable playback:** MPV receives each provider header separately, and nviu reports MPV errors instead of ignoring them.
@@ -303,9 +303,8 @@ pkg install chafa
 # search for mpv or vlc (recommended, since has nicer ui)
 # the only limitation is currently its not possible to pass headers to the android players
 # through android intents
-# hianime and animex streams need a Referer header, so use animeunity
-# (italian-language) for streaming on android
-# though this is not an issue when it comes to downloading ;)
+# hianime and animex streams need a Referer header, which android players
+# can't be given, so download episodes and play the files instead
 # if you have installed using 'pkg' uninstall it
 
 # okey now you are all set, i promise the hussle is worth it lol :)
@@ -523,7 +522,6 @@ HiAnime is the default provider. Use `--provider` to choose another supported so
 | --- | --- |
 | `hianime` | Uses ZokoAnime, with MegaPlay as a fallback. Supports sub/dub server selection, subtitles, and HLS resolutions such as 800p. |
 | `animex` | Uses animex.one's catalogue and its `nero`, `yuki`, and `sora` hosts. Supports sub/dub selection, subtitles, and 1080p. Hosts whose video segments are refused are skipped automatically. |
-| `animeunity` | Supports search, episode listings, and MP4 streams from the Italian-language service. |
 
 When the provider you chose fails or finds nothing, nviu tries the providers in `fallback_providers` (default `hianime,animex`), in order, and tells you which one it switched to. A stream that fails to resolve is looked up on the next provider too. Set `fallback_providers = ""` in the `[general]` section, or pass `--fallback-providers ""`, to turn this off.
 
@@ -536,7 +534,7 @@ nviu doctor --provider animex --title "Death Note"
 
 A weekly GitHub Action ([provider-health](.github/workflows/provider-health.yml)) runs the same provider checks against the live sites, so a breakage shows up as a failed run before it shows up mid-episode.
 
-AllAnime, AnimePahe, AniPub, Nyaa, and Yugen have been removed rather than kept as non-working choices. When loading an older configuration, nviu replaces a removed provider with HiAnime and retired server preferences with `TOP`, and displays a migration notice. It leaves the file unchanged until you run `nviu config --update`; explicit command-line selections of removed providers are rejected.
+AllAnime, AnimePahe, AnimeUnity, AniPub, Nyaa, and Yugen have been removed rather than kept as non-working choices. When loading an older configuration, nviu replaces a removed provider with HiAnime and retired server preferences with `TOP`, and displays a migration notice. It leaves the file unchanged until you run `nviu config --update`; explicit command-line selections of removed providers are rejected.
 
 The HiAnime implementation independently follows the current protocols documented by [ani-cli](https://github.com/pystardust/ani-cli). animex follows the catalogue and stream API used by [curd's animex provider](https://github.com/Wraient/curd/tree/main/internal/providers/animex). Neither requires additional runtime dependencies.
 
@@ -587,7 +585,7 @@ nviu is highly customizable. A default configuration file with detailed comments
 - **Edit in your default editor:** `nviu config`
 - **Use the interactive wizard:** `nviu config --interactive`
 
-Most settings in the config file can be temporarily overridden with command-line flags (e.g., `nviu --provider animeunity anilist`).
+Most settings in the config file can be temporarily overridden with command-line flags (e.g., `nviu --provider animex anilist`).
 
 <details>
   <summary><b>Default Configuration (`config.ini`) Explained</b></summary>
@@ -595,7 +593,7 @@ Most settings in the config file can be temporarily overridden with command-line
 ```ini
 # [general] Section: Controls overall application behavior.
 [general]
-provider = hianime           ; Anime provider: hianime, animex, animeunity.
+provider = hianime           ; Anime provider: hianime, animex.
 selector = fzf               ; The interactive UI tool (fzf, rofi, default).
 preview = full               ; Preview type in selectors (full, text, image, none).
 image_renderer = icat        ; Tool for terminal image previews (icat, chafa).

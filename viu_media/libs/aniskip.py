@@ -51,9 +51,8 @@ def fetch_skip_intervals(
         # AniSkip only indexes whole episode numbers.
         return []
 
-    params = [("types[]", kind) for kind in _KINDS] + [
-        ("episodeLength", str(int(episode_length)))
-    ]
+    # A list value repeats the key: types[]=op&types[]=ed&...
+    params = {"types[]": list(_KINDS), "episodeLength": str(int(episode_length))}
     url = ANISKIP_URL.format(mal_id=mal_id, episode=int(episode_number))
     try:
         response = httpx.get(url, params=params, timeout=TIMEOUT)

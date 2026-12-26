@@ -92,7 +92,7 @@ class FallbackProvider(BaseAnimeProvider):
             self._titles.setdefault(anime.id, anime.title)
         return anime
 
-    def episode_streams(self, params: EpisodeStreamsParams) -> Iterator[Server] | None:
+    def episode_streams(self, params: EpisodeStreamsParams) -> Iterator[Server]:
         return self._episode_streams(params)
 
     def _episode_streams(self, params: EpisodeStreamsParams) -> Iterator[Server]:

@@ -48,7 +48,8 @@ def test_best_server_stops_at_the_first_with_the_preferred_quality() -> None:
             resolved.append(server.name)
             yield server
 
-    assert best_server(servers(), "1080").name == "megaplay"
+    chosen = best_server(servers(), "1080")
+    assert chosen is not None and chosen.name == "megaplay"
     assert resolved == ["zokoanime", "megaplay"]
 
 
@@ -56,5 +57,6 @@ def test_best_server_falls_back_to_the_highest_quality() -> None:
     from viu_media.libs.provider.anime.utils.quality import best_server
 
     servers = [_server("a", "480"), _server("b", "720", "360"), _server("c")]
-    assert best_server(servers, "1080").name == "b"
+    chosen = best_server(servers, "1080")
+    assert chosen is not None and chosen.name == "b"
     assert best_server([], "1080") is None

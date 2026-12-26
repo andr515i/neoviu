@@ -10,13 +10,11 @@ VideoQuality: TypeAlias = Annotated[str, StringConstraints(pattern=r"^[1-9]\d*$"
 class ProviderName(Enum):
     HIANIME = "hianime"
     ANIMEX = "animex"
-    ANIMEUNITY = "animeunity"
 
 
 class ProviderServer(Enum):
     TOP = "TOP"
 
-    VIXCLOUD = "vixcloud"
     ZOKOANIME = "zokoanime"
     MEGAPLAY = "megaplay"
     NERO = "nero"

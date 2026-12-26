@@ -16,7 +16,7 @@ from viu_media.core.config.model import GeneralConfig, StreamConfig
 from viu_media.libs.provider.anime.types import ProviderName
 
 
-@pytest.mark.parametrize("name", ["animeunity", "hianime", "animex"])
+@pytest.mark.parametrize("name", ["hianime", "animex"])
 def test_supported_provider_names_remain_valid_configuration(name: str) -> None:
     config = AppConfig.model_validate({"general": {"provider": name}})
     assert config.general.provider.value == name
@@ -60,7 +60,7 @@ def test_completion_only_includes_supported_provider_values() -> None:
 def test_media_menu_selects_a_supported_provider() -> None:
     selector = MagicMock()
     selector.choose.return_value = "hianime"
-    config = AppConfig.model_validate({"general": {"provider": "animeunity"}})
+    config = AppConfig.model_validate({"general": {"provider": "animex"}})
     context = Context(config=config, _selector=selector)
     context._provider = MagicMock()
     context._player = MagicMock()

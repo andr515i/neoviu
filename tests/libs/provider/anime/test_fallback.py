@@ -22,11 +22,7 @@ from viu_media.libs.provider.anime.types import (
     Server,
 )
 
-HIANIME, ANIMEX, UNITY = (
-    ProviderName.HIANIME,
-    ProviderName.ANIMEX,
-    ProviderName.ANIMEUNITY,
-)
+HIANIME, ANIMEX = ProviderName.HIANIME, ProviderName.ANIMEX
 TITLE = "So I'm a Spider, So What?"
 
 
@@ -90,6 +86,7 @@ def test_uses_the_primary_while_it_works() -> None:
     primary, backup = Fake("hianime"), Fake("animex")
     provider, notes = wrap(primary, backup)
     results = provider.search(SearchParams(query="spider"))
+    assert results is not None
     assert results.results[0].id == "hianime-1"
     assert backup.calls == [] and notes == []
 
@@ -101,6 +98,7 @@ def test_search_moves_on_and_later_calls_stay_with_that_provider(mode, said) -> 
     primary, backup = Fake("hianime", search=mode), Fake("animex")
     provider, notes = wrap(primary, backup)
     results = provider.search(SearchParams(query="spider"))
+    assert results is not None
     assert results.results[0].id == "animex-1"
     assert notes == [f"hianime {said}; showing results from animex."]
 
@@ -154,7 +152,7 @@ def test_stream_fallback_ignores_a_different_show() -> None:
 def test_provider_order_and_setting_validation() -> None:
     assert provider_order(HIANIME, "hianime,animex") == [HIANIME, ANIMEX]
     assert provider_order(ANIMEX, " hianime , ") == [ANIMEX, HIANIME]
-    assert provider_order(UNITY, "") == [UNITY]
+    assert provider_order(ANIMEX, "") == [ANIMEX]
     assert (
         AppConfig.model_validate(
             {"general": {"fallback_providers": "AnimeX, hianime"}}

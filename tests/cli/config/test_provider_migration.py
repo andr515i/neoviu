@@ -11,7 +11,7 @@ from viu_media.libs.provider.anime.types import ProviderName, ProviderServer
 
 
 @pytest.mark.parametrize(
-    "provider", ["allanime", "animepahe", "anipub", "nyaa", "yugen"]
+    "provider", ["allanime", "animepahe", "animeunity", "anipub", "nyaa", "yugen"]
 )
 def test_old_saved_provider_is_migrated_with_a_visible_notice(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], provider: str
@@ -68,11 +68,11 @@ def test_explicit_supported_overrides_take_priority_without_a_notice(
     path.write_text('[general]\nprovider = "allanime"\n[stream]\nserver = "dropbox"\n')
 
     config = ConfigLoader(path).load(
-        {"general": {"provider": "animeunity"}, "stream": {"server": "vixcloud"}}
+        {"general": {"provider": "animex"}, "stream": {"server": "yuki"}}
     )
 
-    assert config.general.provider is ProviderName.ANIMEUNITY
-    assert config.stream.server is ProviderServer.VIXCLOUD
+    assert config.general.provider is ProviderName.ANIMEX
+    assert config.stream.server is ProviderServer.YUKI
     assert capsys.readouterr().err == ""
 
 
