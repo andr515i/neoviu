@@ -90,6 +90,8 @@ def test_search_auto_selects_the_closest_title_without_prompting() -> None:
             "viu_media.libs.selectors.selector.create_selector", return_value=selector
         ),
         patch("viu_media.cli.commands.search.stream_anime") as stream,
+        patch("viu_media.cli.utils.watching.find_media_item", return_value=None),
+        patch("viu_media.cli.utils.watching.record_watch"),
     ):
         result = CliRunner().invoke(
             search, ["-t", "so i'm a spider so what", "-r", "3"], obj=config

@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 commands = {
     "config": "config.config",
     "search": "search.search",
+    "continue": "continue_.continue_",
     "anilist": "anilist.anilist",
     "tui": "tui.tui",
     "tracker": "tracker.tracker",

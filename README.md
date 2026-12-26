@@ -488,6 +488,19 @@ nviu download -t "One Piece" -r "-5"
 nviu download -t "Jujutsu Kaisen" -r "1-24" --merge --clean
 ```
 
+#### `continue` Examples
+
+`nviu search` and the AniList menus remember the episode and position you stopped at.
+
+```bash
+# Resume the show you watched last: the same episode at the same spot,
+# or the next episode if you finished it
+nviu continue
+
+# Choose from your recently watched shows
+nviu continue --pick
+```
+
 #### `search` (Binging) Examples
 
 ```bash

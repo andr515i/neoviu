@@ -1,9 +1,8 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 import click
 
 from viu_media.cli.utils.parser import RANGE_HELP
-
 
 from ...core.config import AppConfig
 from ...core.exceptions import ViuError
@@ -16,6 +15,8 @@ if TYPE_CHECKING:
     from viu_media.cli.service.feedback.service import FeedbackService
     from typing_extensions import Unpack
 
+    from ...libs.media_api.types import MediaItem
+    from ...libs.player.types import PlayerResult
     from ...libs.provider.anime.base import BaseAnimeProvider
     from ...libs.provider.anime.types import Anime
     from ...libs.selectors.base import BaseSelector
@@ -59,9 +60,13 @@ def search(config: AppConfig, **options: "Unpack[Options]"):
         raw = click.prompt("What are you in the mood for? (comma-separated)")
         options["anime_title"] = [a.strip() for a in raw.split(",") if a.strip()]
 
+    from ..interactive.session import Context
+    from ..utils.watching import find_media_item, record_watch
+
     feedback = FeedbackService(config)
     provider = create_provider(config.general.provider)
     selector = create_selector(config)
+    ctx = Context(config)
 
     anime_titles = options["anime_title"]
     feedback.info(f"[green bold]Streaming:[/] {anime_titles}")
@@ -109,25 +114,19 @@ def search(config: AppConfig, **options: "Unpack[Options]"):
             getattr(anime.episodes, config.stream.translation_type), key=float
         )
 
+        # The AniList entry lets nviu keep watch history (for `nviu continue`)
+        # and sync progress; playback works without it.
+        with feedback.progress(f"Matching {anime.title} on AniList"):
+            media_item = find_media_item(ctx, anime.title)
+
         if options["episode_range"]:
             from ..utils.parser import parse_episode_range
 
             try:
-                episodes_range = parse_episode_range(
-                    options["episode_range"], available_episodes
+                pending = list(
+                    parse_episode_range(options["episode_range"], available_episodes)
                 )
-
-                for episode in episodes_range:
-                    stream_anime(
-                        config,
-                        provider,
-                        selector,
-                        feedback,
-                        anime,
-                        episode,
-                        anime_title,
-                    )
-            except (ValueError, IndexError) as e:
+            except ValueError as e:
                 raise ViuError(f"Invalid episode range: {e}") from e
         else:
             episode = selector.choose(
@@ -136,9 +135,25 @@ def search(config: AppConfig, **options: "Unpack[Options]"):
             )
             if not episode:
                 raise ViuError("No episode selected")
-            stream_anime(
-                config, provider, selector, feedback, anime, episode, anime_title
+            pending = [episode]
+
+        while pending:
+            result = stream_anime(
+                config,
+                provider,
+                selector,
+                feedback,
+                anime,
+                pending.pop(0),
+                anime_title,
+                media_item=media_item,
             )
+            record_watch(ctx, media_item, result)
+            # With auto-next the player may have moved on by itself; don't
+            # replay episodes it already got through.
+            if result and result.episode:
+                reached = float(result.episode)
+                pending = [ep for ep in pending if float(ep) > reached]
 
 
 def _best_match(titles: list[str], query: str) -> str:
@@ -156,7 +171,10 @@ def stream_anime(
     anime: "Anime",
     episode: str,
     anime_title: str,
-):
+    *,
+    media_item: Optional["MediaItem"] = None,
+    start_time: Optional[str] = None,
+) -> "PlayerResult":
     from viu_media.cli.service.player.service import PlayerService
 
     from ...libs.player.params import PlayerParams
@@ -212,7 +230,7 @@ def stream_anime(
         )
     feedback.info(f"[green bold]Now Streaming:[/] {anime.title} Episode: {episode}")
 
-    player_service.play(
+    return player_service.play(
         PlayerParams(
             url=stream_link,
             title=f"{anime.title}; Episode {episode}",
@@ -220,6 +238,8 @@ def stream_anime(
             episode=episode,
             subtitles=[sub.url for sub in server.subtitles],
             headers=server.headers,
+            start_time=start_time,
         ),
         anime,
+        media_item,
     )
