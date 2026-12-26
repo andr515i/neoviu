@@ -235,7 +235,8 @@ class Animex(BaseAnimeProvider):
                 if track.get("kind") not in (None, "captions", "subtitles"):
                     continue
                 track_url = _fix_url(track.get("file") or track.get("url"))
-                if track_url:
+                # Seek-preview sprites sometimes come without a "kind".
+                if track_url and "thumbnails" not in track_url.rsplit("/", 1)[-1]:
                     subtitles.append(
                         Subtitle(
                             url=track_url,

@@ -16,6 +16,7 @@ from ....libs.provider.anime.params import (
     SearchParams,
 )
 from ....libs.provider.anime.utils.quality import select_stream
+from ....libs.provider.anime.utils.subtitles import preferred_subtitle_urls
 from ..registry.models import DownloadStatus
 
 if TYPE_CHECKING:
@@ -262,7 +263,9 @@ class DownloadService:
                 episode_title=episode_title,
                 silent=False,
                 headers=server.headers,
-                subtitles=[sub.url for sub in server.subtitles],
+                subtitles=preferred_subtitle_urls(
+                    server.subtitles, self.app_config.stream.sub_lang
+                ),
                 merge=self.app_config.downloads.merge_subtitles,
                 clean=self.app_config.downloads.cleanup_after_merge,
                 no_check_certificate=self.app_config.downloads.no_check_certificate,

@@ -26,8 +26,9 @@ from .....libs.player.params import PlayerParams
 from .....libs.player.types import PlayerResult
 from .....libs.provider.anime.base import BaseAnimeProvider
 from .....libs.provider.anime.params import EpisodeStreamsParams
-from .....libs.provider.anime.types import Anime, ProviderServer, Server
+from .....libs.provider.anime.types import Anime, ProviderServer, Server, Subtitle
 from .....libs.provider.anime.utils.quality import best_server, select_stream
+from .....libs.provider.anime.utils.subtitles import language_code, order_subtitles
 from ....service.registry.models import DownloadStatus
 from ...registry import MediaRegistryService
 from .base import BaseIPCPlayer
@@ -276,8 +277,11 @@ class PlayerState:
         return None
 
     @property
-    def stream_subtitles(self) -> List[str]:
-        return [sub.url for sub in self.server.subtitles] if self.server else []
+    def stream_subtitles(self) -> List[Subtitle]:
+        """The server's tracks, preferred language (stream.sub_lang) first."""
+        if not self.server:
+            return []
+        return order_subtitles(self.server.subtitles, self.stream_config.sub_lang)
 
     @property
     def stream_headers(self) -> Dict[str, str]:
@@ -872,9 +876,18 @@ class MpvIPCPlayer(BaseIPCPlayer):
             return
 
         time.sleep(0.5)
-        for i, sub_url in enumerate(self.player_state.stream_subtitles):
+        for i, subtitle in enumerate(self.player_state.stream_subtitles):
             flag = "select" if i == 0 else "auto"
-            self.ipc_client.send_command(["sub-add", sub_url, flag])
+            # Title and language label the track in mpv's list (j cycles).
+            self.ipc_client.send_command(
+                [
+                    "sub-add",
+                    subtitle.url,
+                    flag,
+                    subtitle.language or "",
+                    language_code(subtitle) or "",
+                ]
+            )
 
     def _toggle_auto_next(self):
         self.stream_config.auto_next = not self.stream_config.auto_next

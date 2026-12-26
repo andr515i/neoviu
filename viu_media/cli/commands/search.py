@@ -184,6 +184,7 @@ def stream_anime(
     from ...libs.player.params import PlayerParams
     from ...libs.provider.anime.params import EpisodeStreamsParams
     from ...libs.provider.anime.utils.quality import select_stream
+    from ...libs.provider.anime.utils.subtitles import preferred_subtitle_urls
 
     player_service = PlayerService(config, provider)
 
@@ -240,7 +241,7 @@ def stream_anime(
             title=f"{anime.title}; Episode {episode}",
             query=anime_title,
             episode=episode,
-            subtitles=[sub.url for sub in server.subtitles],
+            subtitles=preferred_subtitle_urls(server.subtitles, config.stream.sub_lang),
             headers=server.headers,
             start_time=start_time,
         ),

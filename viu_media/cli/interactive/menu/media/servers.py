@@ -4,6 +4,7 @@ from .....libs.player.params import PlayerParams
 from .....libs.provider.anime.params import EpisodeStreamsParams
 from .....libs.provider.anime.types import ProviderServer, Server
 from .....libs.provider.anime.utils.quality import best_server, select_stream
+from .....libs.provider.anime.utils.subtitles import preferred_subtitle_urls
 from ...session import Context, session
 from ...state import InternalDirective, MenuName, State
 
@@ -89,7 +90,9 @@ def servers(ctx: Context, state: State) -> State | InternalDirective:
                 or state.media_api.media_item.title.english
             ),
             episode=episode_number,
-            subtitles=[sub.url for sub in selected_server.subtitles],
+            subtitles=preferred_subtitle_urls(
+                selected_server.subtitles, config.stream.sub_lang
+            ),
             headers=selected_server.headers,
             start_time=state.provider.start_time,
         ),

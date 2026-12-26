@@ -211,6 +211,7 @@ def download_anime(
     from ...core.downloader import DownloadParams, create_downloader
     from ...libs.provider.anime.params import EpisodeStreamsParams
     from ...libs.provider.anime.utils.quality import select_stream
+    from ...libs.provider.anime.utils.subtitles import preferred_subtitle_urls
 
     downloader = create_downloader(config.downloads)
 
@@ -261,7 +262,7 @@ def download_anime(
             url=stream_link,
             anime_title=anime.title,
             episode_title=f"{anime.title}; Episode {episode}",
-            subtitles=[sub.url for sub in server.subtitles],
+            subtitles=preferred_subtitle_urls(server.subtitles, config.stream.sub_lang),
             headers=server.headers,
             vid_format=config.downloads.ytdlp_format,
             force_unknown_ext=download_options["force_unknown_ext"],

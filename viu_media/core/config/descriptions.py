@@ -78,7 +78,10 @@ STREAM_FORCE_FORWARD_TRACKING = (
 STREAM_DEFAULT_MEDIA_LIST_TRACKING = (
     "Default behavior for tracking progress on AniList."
 )
-STREAM_SUB_LANG = "Preferred language code for subtitles (e.g., 'en', 'es')."
+STREAM_SUB_LANG = (
+    "Subtitle language to select first, as a code or name (e.g. 'eng', 'en', "
+    "'english'). A comma-separated list sets a fallback order."
+)
 STREAM_USE_IPC = "Use IPC communication with the player for advanced features like episode navigation."
 
 # WorkerConfig
