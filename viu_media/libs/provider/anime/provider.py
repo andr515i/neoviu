@@ -1,5 +1,6 @@
 import importlib
 import logging
+from collections.abc import Callable
 
 from httpx import Client
 
@@ -67,3 +68,20 @@ class AnimeProviderFactory:
 
 # Simple alias for ease of use, consistent with other factories in the codebase.
 create_provider = AnimeProviderFactory.create
+
+
+def create_provider_with_fallback(
+    primary: ProviderName,
+    fallbacks: str = "",
+    notify: "Callable[[str], None] | None" = None,
+) -> BaseAnimeProvider:
+    """The configured provider, falling back to others when it fails.
+
+    fallbacks is the comma-separated general.fallback_providers setting.
+    """
+    from .fallback import FallbackProvider, provider_order
+
+    names = provider_order(primary, fallbacks)
+    if len(names) == 1:
+        return create_provider(primary)
+    return FallbackProvider(names, create_provider, notify)

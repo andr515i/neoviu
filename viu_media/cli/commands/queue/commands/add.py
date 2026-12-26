@@ -77,14 +77,16 @@ def add(config: AppConfig, **options):
     from viu_media.cli.utils.parser import parse_episode_range
     from viu_media.libs.media_api.api import create_api_client
     from viu_media.libs.media_api.params import MediaSearchParams
-    from viu_media.libs.provider.anime.provider import create_provider
+    from viu_media.libs.provider.anime.provider import create_provider_with_fallback
     from viu_media.libs.selectors import create_selector
     from rich.progress import Progress
 
     feedback = FeedbackService(config)
     selector = create_selector(config)
     media_api = create_api_client(config.general.media_api, config)
-    provider = create_provider(config.general.provider)
+    provider = create_provider_with_fallback(
+        config.general.provider, config.general.fallback_providers
+    )
     registry = MediaRegistryService(config.general.media_api, config.media_registry)
     download_service = DownloadService(config, registry, media_api, provider)
 

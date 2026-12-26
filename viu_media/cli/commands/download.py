@@ -112,11 +112,13 @@ def download(config: AppConfig, **options: "Unpack[Options]"):
         AnimeParams,
         SearchParams,
     )
-    from ...libs.provider.anime.provider import create_provider
+    from ...libs.provider.anime.provider import create_provider_with_fallback
     from ...libs.selectors.selector import create_selector
 
     feedback = FeedbackService(config)
-    provider = create_provider(config.general.provider)
+    provider = create_provider_with_fallback(
+        config.general.provider, config.general.fallback_providers
+    )
     selector = create_selector(config)
 
     anime_titles = options["anime_title"]

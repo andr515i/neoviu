@@ -52,7 +52,7 @@ def search(config: AppConfig, **options: "Unpack[Options]"):
         AnimeParams,
         SearchParams,
     )
-    from ...libs.provider.anime.provider import create_provider
+    from ...libs.provider.anime.provider import create_provider_with_fallback
     from viu_media.core.utils.normalizer import normalize_title
     from ...libs.selectors.selector import create_selector
 
@@ -64,7 +64,11 @@ def search(config: AppConfig, **options: "Unpack[Options]"):
     from ..utils.watching import find_media_item, record_watch
 
     feedback = FeedbackService(config)
-    provider = create_provider(config.general.provider)
+    provider = create_provider_with_fallback(
+        config.general.provider,
+        config.general.fallback_providers,
+        notify=lambda message: feedback.warning(message),
+    )
     selector = create_selector(config)
     ctx = Context(config)
 

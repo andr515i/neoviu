@@ -102,9 +102,13 @@ class Context:
     @property
     def provider(self) -> "BaseAnimeProvider":
         if not self._provider:
-            from ...libs.provider.anime.provider import create_provider
+            from ...libs.provider.anime.provider import create_provider_with_fallback
 
-            self._provider = create_provider(self.config.general.provider)
+            self._provider = create_provider_with_fallback(
+                self.config.general.provider,
+                self.config.general.fallback_providers,
+                notify=lambda message: self.feedback.warning(message),
+            )
         return self._provider
 
     @property

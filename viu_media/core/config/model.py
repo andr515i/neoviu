@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from ...libs.media_api.types import MediaSort, UserMediaListSort
 from ...libs.provider.anime.types import ProviderName, ProviderServer, VideoQuality
@@ -163,6 +163,23 @@ class GeneralConfig(BaseModel):
         default=ProviderName(defaults.GENERAL_PROVIDER),
         description=desc.GENERAL_PROVIDER,
     )
+    fallback_providers: str = Field(
+        default=defaults.GENERAL_FALLBACK_PROVIDERS,
+        description=desc.GENERAL_FALLBACK_PROVIDERS,
+    )
+
+    @field_validator("fallback_providers")
+    @classmethod
+    def _check_fallback_providers(cls, value: str) -> str:
+        names = [part.strip().lower() for part in value.split(",") if part.strip()]
+        valid = {provider.value for provider in ProviderName}
+        unknown = [name for name in names if name not in valid]
+        if unknown:
+            raise ValueError(
+                f"Unknown provider(s): {', '.join(unknown)}. "
+                f"Choose from: {', '.join(sorted(valid))}."
+            )
+        return ",".join(names)
     selector: Literal["default", "fzf", "rofi"] = Field(
         default_factory=defaults.GENERAL_SELECTOR,
         description=desc.GENERAL_SELECTOR,

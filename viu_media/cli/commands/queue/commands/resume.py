@@ -11,11 +11,13 @@ def resume(config: AppConfig):
     from viu_media.cli.service.feedback import FeedbackService
     from viu_media.cli.service.registry import MediaRegistryService
     from viu_media.libs.media_api.api import create_api_client
-    from viu_media.libs.provider.anime.provider import create_provider
+    from viu_media.libs.provider.anime.provider import create_provider_with_fallback
 
     feedback = FeedbackService(config)
     media_api = create_api_client(config.general.media_api, config)
-    provider = create_provider(config.general.provider)
+    provider = create_provider_with_fallback(
+        config.general.provider, config.general.fallback_providers
+    )
     registry = MediaRegistryService(config.general.media_api, config.media_registry)
     download_service = DownloadService(config, registry, media_api, provider)
 

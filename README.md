@@ -525,6 +525,8 @@ HiAnime is the default provider. Use `--provider` to choose another supported so
 | `animex` | Uses animex.one's catalogue and its `nero`, `yuki`, and `sora` hosts. Supports sub/dub selection, subtitles, and 1080p. Hosts whose video segments are refused are skipped automatically. |
 | `animeunity` | Supports search, episode listings, and MP4 streams from the Italian-language service. |
 
+When the provider you chose fails or finds nothing, nviu tries the providers in `fallback_providers` (default `hianime,animex`), in order, and tells you which one it switched to. A stream that fails to resolve is looked up on the next provider too. Set `fallback_providers = ""` in the `[general]` section, or pass `--fallback-providers ""`, to turn this off.
+
 AllAnime, AnimePahe, AniPub, Nyaa, and Yugen have been removed rather than kept as non-working choices. When loading an older configuration, nviu replaces a removed provider with HiAnime and retired server preferences with `TOP`, and displays a migration notice. It leaves the file unchanged until you run `nviu config --update`; explicit command-line selections of removed providers are rejected.
 
 The HiAnime implementation independently follows the current protocols documented by [ani-cli](https://github.com/pystardust/ani-cli). animex follows the catalogue and stream API used by [curd's animex provider](https://github.com/Wraient/curd/tree/main/internal/providers/animex). Neither requires additional runtime dependencies.
