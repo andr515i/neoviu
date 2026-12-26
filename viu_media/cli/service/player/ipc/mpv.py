@@ -336,6 +336,11 @@ class MpvIPCPlayer(BaseIPCPlayer):
         self._mal_id: Optional[int] = None
         self._mal_id_looked_up = False
         self._last_seek_at = 0.0
+        # Next-episode prefetch (auto_next): streams resolved near the end of
+        # an episode so the next one starts as soon as this one finishes.
+        self._prefetch_queue: Queue = Queue()
+        self._prefetch_for: Optional[str] = None
+        self._prefetched: Optional[Dict[str, Any]] = None
 
     def play(
         self,
@@ -501,6 +506,12 @@ class MpvIPCPlayer(BaseIPCPlayer):
                     pass
 
                 try:
+                    prefetch = self._prefetch_queue.get(block=False)
+                    self._store_prefetch(prefetch)
+                except Empty:
+                    pass
+
+                try:
                     episode, intervals = self._skip_result_queue.get(block=False)
                     if episode == self.player_state.episode:
                         self._skip_intervals = intervals
@@ -544,6 +555,7 @@ class MpvIPCPlayer(BaseIPCPlayer):
         if name == "time-pos" and isinstance(data, (int, float)):
             self.player_state.stop_time_secs = data
             self._skip_if_inside_interval(data)
+            self._prefetch_next_episode(data)
         elif name == "duration" and isinstance(data, (int, float)):
             self.player_state.total_time_secs = data
             self._request_skip_intervals(data)
@@ -597,6 +609,7 @@ class MpvIPCPlayer(BaseIPCPlayer):
         self,
         episode_type: Literal["next", "previous", "reload", "custom"],
         ep_no: Optional[str] = None,
+        result_queue: Optional[Queue] = None,
     ):
         """This function runs in a background thread to fetch episode streams."""
         try:
@@ -649,7 +662,7 @@ class MpvIPCPlayer(BaseIPCPlayer):
                     "target_episode": target_episode,
                     "servers": {ProviderServer(s.name): s for s in episode_streams},
                 }
-                self._fetch_result_queue.put(result)
+                (result_queue or self._fetch_result_queue).put(result)
             elif self.registry and self.media_item:
                 record = self.registry.get_media_record(self.media_item.id)
                 if not record or not record.media_episodes:
@@ -699,12 +712,15 @@ class MpvIPCPlayer(BaseIPCPlayer):
 
         except Exception as e:
             logger.error(f"Episode fetch task failed: {e}")
-            self._fetch_result_queue.put({"type": "error", "message": str(e)})
+            (result_queue or self._fetch_result_queue).put(
+                {"type": "error", "message": str(e)}
+            )
 
     def _handle_fetch_result(self, result: Dict[str, Any]):
         """Handles the result from the background fetch thread in the main thread."""
         self.player_fetching = False
         if result["type"] == "success":
+            self._prefetched = None
             self.player_state.episode = result["target_episode"]
             self.player_state.servers = result["servers"]
             self.player_state.reset()
@@ -787,8 +803,39 @@ class MpvIPCPlayer(BaseIPCPlayer):
         self._get_episode("reload")
 
     def _auto_next_episode(self):
-        if self.stream_config.auto_next:
+        if not self.stream_config.auto_next:
+            return
+        prefetched, self._prefetched = self._prefetched, None
+        if prefetched and not self.player_fetching:
+            logger.info(f"Playing prefetched episode {prefetched['target_episode']}")
+            self._handle_fetch_result(prefetched)
+        else:
             self._next_episode()
+
+    def _prefetch_next_episode(self, position: float):
+        """Resolve the next episode's streams once this one is nearly over."""
+        if not (self.stream_config.auto_next and self.provider and self.anime):
+            return
+        total = self.player_state.total_time_secs
+        if not total or position < total * self.stream_config.episode_complete_at / 100:
+            return
+        episode = self.player_state.episode
+        if self._prefetch_for == episode:
+            return
+        self._prefetch_for = episode
+        self._prefetched = None
+        threading.Thread(
+            target=self._fetch_episode_task,
+            args=("next", None, self._prefetch_queue),
+            daemon=True,
+        ).start()
+
+    def _store_prefetch(self, result: Dict[str, Any]):
+        # Keep it only if the user is still on the episode it follows.
+        if result["type"] != "success":
+            logger.info(f"Next-episode prefetch failed: {result['message']}")
+        elif self._prefetch_for == self.player_state.episode:
+            self._prefetched = result
 
     def _load_current_stream(self):
         if self.ipc_client and self.player_state and self.player_state.stream_url:
