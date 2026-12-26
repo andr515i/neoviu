@@ -527,6 +527,15 @@ HiAnime is the default provider. Use `--provider` to choose another supported so
 
 When the provider you chose fails or finds nothing, nviu tries the providers in `fallback_providers` (default `hianime,animex`), in order, and tells you which one it switched to. A stream that fails to resolve is looked up on the next provider too. Set `fallback_providers = ""` in the `[general]` section, or pass `--fallback-providers ""`, to turn this off.
 
+To see what works right now, run `nviu doctor`. It checks mpv and the other tools, AniList and AniSkip, and each provider from search to loading real video, and exits non-zero when something required is broken:
+
+```bash
+nviu doctor
+nviu doctor --provider animex --title "Death Note"
+```
+
+A weekly GitHub Action ([provider-health](.github/workflows/provider-health.yml)) runs the same provider checks against the live sites, so a breakage shows up as a failed run before it shows up mid-episode.
+
 AllAnime, AnimePahe, AniPub, Nyaa, and Yugen have been removed rather than kept as non-working choices. When loading an older configuration, nviu replaces a removed provider with HiAnime and retired server preferences with `TOP`, and displays a migration notice. It leaves the file unchanged until you run `nviu config --update`; explicit command-line selections of removed providers are rejected.
 
 The HiAnime implementation independently follows the current protocols documented by [ani-cli](https://github.com/pystardust/ani-cli). animex follows the catalogue and stream API used by [curd's animex provider](https://github.com/Wraient/curd/tree/main/internal/providers/animex). Neither requires additional runtime dependencies.

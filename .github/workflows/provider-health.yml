@@ -1,0 +1,37 @@
+name: Provider health
+
+# Anime sites change without notice. Once a week, check every provider
+# against the live sites, from search through loading real video, so a
+# breakage shows up here (and in GitHub's failed-run email) before it
+# shows up mid-episode.
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [hianime, animex, animeunity]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Install the project
+        run: uv sync --python 3.11
+
+      - name: Check ${{ matrix.provider }}
+        env:
+          NVIU_APP_NAME: nviu-ci
+        run: uv run nviu doctor --providers-only --provider ${{ matrix.provider }}

@@ -33,6 +33,7 @@ commands = {
     "config": "config.config",
     "search": "search.search",
     "continue": "continue_.continue_",
+    "doctor": "doctor.doctor",
     "anilist": "anilist.anilist",
     "tui": "tui.tui",
     "tracker": "tracker.tracker",
