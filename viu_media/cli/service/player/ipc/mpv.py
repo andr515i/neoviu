@@ -27,6 +27,7 @@ from .....libs.player.types import PlayerResult
 from .....libs.provider.anime.base import BaseAnimeProvider
 from .....libs.provider.anime.params import EpisodeStreamsParams
 from .....libs.provider.anime.types import Anime, ProviderServer, Server
+from .....libs.provider.anime.utils.quality import best_server, select_stream
 from ....service.registry.models import DownloadStatus
 from ...registry import MediaRegistryService
 from .base import BaseIPCPlayer
@@ -259,7 +260,10 @@ class PlayerState:
             if self.server_name and self.server_name in self.servers:
                 server_name = self.server_name
             else:
-                server_name = list(self.servers.keys())[0]
+                top = best_server(self.servers.values(), self.stream_config.quality)
+                server_name = (
+                    ProviderServer(top.name) if top else next(iter(self.servers))
+                )
                 self.server_name = server_name
 
         return self.servers.get(server_name)
@@ -267,8 +271,8 @@ class PlayerState:
     @property
     def stream_url(self) -> Optional[str]:
         if server := self.server:
-            # Simple quality selection for now
-            return server.links[0].link
+            link = select_stream(server.links, self.stream_config.quality)
+            return link.link if link else None
         return None
 
     @property
@@ -788,6 +792,17 @@ class MpvIPCPlayer(BaseIPCPlayer):
 
     def _load_current_stream(self):
         if self.ipc_client and self.player_state and self.player_state.stream_url:
+            # Each server needs its own Referer; the headers mpv started with
+            # belong to the first episode's server.
+            headers = self.player_state.stream_headers
+            if headers:
+                self.ipc_client.send_command(
+                    [
+                        "set_property",
+                        "http-header-fields",
+                        [f"{name}: {value}" for name, value in headers.items()],
+                    ]
+                )
             self.ipc_client.send_command(["loadfile", self.player_state.stream_url])
 
     def _show_text(self, text: str, duration: int = 2000):

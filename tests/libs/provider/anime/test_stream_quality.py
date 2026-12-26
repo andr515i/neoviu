@@ -23,3 +23,38 @@ def test_rejects_invalid_video_heights(quality: str) -> None:
         )
     with pytest.raises(ValidationError):
         AppConfig.model_validate({"stream": {"quality": quality}})
+
+
+def _server(name: str, *qualities: str):
+    from viu_media.libs.provider.anime.types import EpisodeStream, Server
+
+    return Server(
+        name=name,
+        links=[EpisodeStream(link=f"https://{name}/{q}", quality=q) for q in qualities],
+    )
+
+
+def test_best_server_stops_at_the_first_with_the_preferred_quality() -> None:
+    from viu_media.libs.provider.anime.utils.quality import best_server
+
+    resolved: list[str] = []
+
+    def servers():
+        for server in (
+            _server("zokoanime", "720"),
+            _server("megaplay", "1080"),
+            _server("third", "1080"),
+        ):
+            resolved.append(server.name)
+            yield server
+
+    assert best_server(servers(), "1080").name == "megaplay"
+    assert resolved == ["zokoanime", "megaplay"]
+
+
+def test_best_server_falls_back_to_the_highest_quality() -> None:
+    from viu_media.libs.provider.anime.utils.quality import best_server
+
+    servers = [_server("a", "480"), _server("b", "720", "360"), _server("c")]
+    assert best_server(servers, "1080").name == "b"
+    assert best_server([], "1080") is None

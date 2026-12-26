@@ -228,8 +228,10 @@ def download_anime(
             )
 
     if config.stream.server.value == "TOP":
+        from ...libs.provider.anime.utils.quality import best_server
+
         with feedback.progress("Fetching top server"):
-            server = next(streams, None)
+            server = best_server(streams, config.stream.quality)
             if not server:
                 raise ViuError(
                     f"Failed to get server for anime: {anime.title}, episode: {episode}"

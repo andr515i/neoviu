@@ -3,7 +3,7 @@ from typing import Dict, List
 from .....libs.player.params import PlayerParams
 from .....libs.provider.anime.params import EpisodeStreamsParams
 from .....libs.provider.anime.types import ProviderServer, Server
-from .....libs.provider.anime.utils.quality import select_stream
+from .....libs.provider.anime.utils.quality import best_server, select_stream
 from ...session import Context, session
 from ...state import InternalDirective, MenuName, State
 
@@ -38,10 +38,8 @@ def servers(ctx: Context, state: State) -> State | InternalDirective:
         )
         # Consume the iterator to get a list of all servers
         if config.stream.server == ProviderServer.TOP and server_iterator:
-            try:
-                all_servers = [next(server_iterator)]
-            except StopIteration:
-                all_servers = []
+            top = best_server(server_iterator, config.stream.quality)
+            all_servers = [top] if top else []
         else:
             all_servers: List[Server] = list(server_iterator) if server_iterator else []
 
