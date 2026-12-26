@@ -1,6 +1,7 @@
 from ..types import ProviderServer
 
-HIANIME_BASE = "https://hianime.at"
+# hianime.at redirects here. The provider follows any later move by itself.
+HIANIME_BASE = "https://hianime.fm"
 REQUEST_HEADERS = {
     "Referer": HIANIME_BASE + "/",
     "User-Agent": (

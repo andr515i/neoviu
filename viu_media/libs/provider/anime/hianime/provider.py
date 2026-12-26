@@ -40,13 +40,28 @@ class HiAnime(BaseAnimeProvider):
         super().__init__(client)
         self._results: dict[str, SearchResult] = {}
         self._anime: dict[str, Anime] = {}
+        self._base = HIANIME_BASE
+
+    def _get(self, path: str, **kwargs) -> Response:
+        """GET a site path, remembering the site's address if it redirects.
+
+        HiAnime moves between domains; without this, every request after a
+        move would pay for an extra redirect.
+        """
+        response = self.client.get(
+            f"{self._base}{path}", follow_redirects=True, **kwargs
+        )
+        if response.history:
+            moved = f"{response.url.scheme}://{response.url.host}"
+            if moved != self._base:
+                logger.info("HiAnime moved from %s to %s", self._base, moved)
+                self._base = moved
+        return response
 
     @debug_provider
     def search(self, params: SearchParams) -> SearchResults:
-        response = self.client.get(
-            f"{HIANIME_BASE}/search",
-            params={"keyword": params.query, "page": params.current_page},
-            follow_redirects=True,
+        response = self._get(
+            "/search", params={"keyword": params.query, "page": params.current_page}
         )
         response.raise_for_status()
         if re.search(
@@ -70,10 +85,9 @@ class HiAnime(BaseAnimeProvider):
         result = self._results.get(params.id)
         if result is None:
             raise ProviderParsingError("hianime", "The requested anime was not found.")
-        response = self.client.get(
-            f"{HIANIME_BASE}/api/theme/episode/list/{params.id.rsplit('-', 1)[-1]}",
+        response = self._get(
+            f"/api/theme/episode/list/{params.id.rsplit('-', 1)[-1]}",
             headers=AJAX_HEADERS,
-            follow_redirects=True,
         )
         episodes = map_episodes(_ajax_html(response), params.id)
         numbers = [episode.episode for episode in episodes]
@@ -110,11 +124,10 @@ class HiAnime(BaseAnimeProvider):
             )
         if episode is None:
             raise NoStreamsFoundError("hianime", params.query, params.episode)
-        response = self.client.get(
-            f"{HIANIME_BASE}/api/theme/episode/servers",
+        response = self._get(
+            "/api/theme/episode/servers",
             params={"episodeId": episode.id},
             headers=AJAX_HEADERS,
-            follow_redirects=True,
         )
         embeds = map_embeds(_ajax_html(response), params.translation_type)
         preferred = params.server.casefold() if params.server else None

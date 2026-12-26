@@ -17,7 +17,7 @@ from viu_media.libs.provider.anime.params import (
 from viu_media.libs.provider.anime.provider import create_provider
 from viu_media.libs.provider.anime.types import ProviderName
 
-BASE = "https://hianime.at"
+BASE = "https://hianime.fm"
 ZOKO = "https://zokoanime.video/stream/mal/20/1/sub"
 MEGAPLAY = "https://megaplay.buzz/stream/s-2/123/sub?s=tcdn"
 MASTER = "https://video.example/hls/master.m3u8"
@@ -231,3 +231,25 @@ def test_hianime_browser_challenge_is_not_an_empty_result(
             provider.search(SearchParams(query="Naruto"))
     finally:
         provider.client.close()
+
+
+def test_hianime_remembers_where_the_site_moved(httpx_mock: HTTPXMock) -> None:
+    moved = "https://hianime.example"
+    httpx_mock.add_response(
+        url=re.compile(re.escape(BASE + "/search")),
+        status_code=301,
+        headers={"Location": moved + "/search?keyword=naruto&page=1"},
+    )
+    httpx_mock.add_response(
+        url=re.compile(re.escape(moved + "/search")),
+        text="<main>No results</main>",
+        is_reusable=True,
+    )
+    provider = create_provider(ProviderName.HIANIME)
+    try:
+        provider.search(SearchParams(query="naruto"))
+        provider.search(SearchParams(query="naruto"))
+    finally:
+        provider.client.close()
+    hosts = [request.url.host for request in httpx_mock.get_requests()]
+    assert hosts == ["hianime.fm", "hianime.example", "hianime.example"]
