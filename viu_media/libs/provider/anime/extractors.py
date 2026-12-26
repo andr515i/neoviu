@@ -78,7 +78,8 @@ def _megaplay_payload(
     response = client.get(
         urljoin(origin, "stream/getSources"),
         params={"id": data_id},
-        headers=headers,
+        # MegaPlay answers 403 "accepts only AJAX requests" without this.
+        headers={**headers, "X-Requested-With": "XMLHttpRequest"},
         follow_redirects=True,
     )
     response.raise_for_status()

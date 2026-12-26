@@ -140,6 +140,7 @@ def test_hianime_falls_back_to_curd_compatible_megaplay(httpx_mock: HTTPXMock) -
     )
     httpx_mock.add_response(
         url="https://megaplay.buzz/stream/getSources?id=55",
+        match_headers={"X-Requested-With": "XMLHttpRequest"},
         json={
             "enc": urlsafe_b64encode(encrypted).decode().rstrip("="),
             "tracks": [

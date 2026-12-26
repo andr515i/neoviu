@@ -63,7 +63,7 @@ def add_stream(httpx_mock: HTTPXMock, embed_id: str, translation: str) -> None:
     )
     httpx_mock.add_response(
         url=MEGAPLAY + "/stream/getSources?id=500",
-        match_headers={"Referer": MEGAPLAY + "/"},
+        match_headers={"Referer": MEGAPLAY + "/", "X-Requested-With": "XMLHttpRequest"},
         json={
             "enc": urlsafe_b64encode(encrypted).decode().rstrip("="),
             "tracks": [
