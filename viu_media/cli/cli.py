@@ -113,7 +113,11 @@ def cli(ctx: click.Context, **options: "Unpack[Options]"):
     )
     ctx.obj = config
 
-    if config.general.welcome_screen:
+    # The startup notices below ask questions; skip them when nobody is
+    # there to answer (scripts, services, CI), or they abort the command.
+    interactive = sys.stdin.isatty()
+
+    if config.general.welcome_screen and interactive:
         import time
 
         from ..core.constants import APP_CACHE_DIR, USER_NAME, SUPPORT_PROJECT_URL
@@ -149,7 +153,7 @@ You can disable this message by turning off the welcome_screen option in the con
 
                 open(SUPPORT_PROJECT_URL)
 
-    if config.general.show_new_release:
+    if config.general.show_new_release and interactive:
         import time
 
         from ..core.constants import APP_CACHE_DIR
@@ -190,7 +194,7 @@ You can disable this message by turning off the welcome_screen option in the con
                 print("It seems theres another update waiting for you as well 😁")
             click.pause("Press Any Key To Proceed...")
 
-    if config.general.check_for_updates:
+    if config.general.check_for_updates and interactive:
         import time
 
         from ..core.constants import APP_CACHE_DIR

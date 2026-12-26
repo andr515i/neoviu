@@ -38,7 +38,9 @@ DEFAULT_TITLE = "So I'm a Spider, So What?"
     "--providers-only", is_flag=True, help="Skip the tool and service checks."
 )
 @click.pass_obj
-def doctor(config: AppConfig, providers: tuple[str, ...], title: str, providers_only: bool):
+def doctor(
+    config: AppConfig, providers: tuple[str, ...], title: str, providers_only: bool
+):
     from ...libs.provider.anime.provider import create_provider
     from ...libs.provider.anime.types import ProviderName
     from ..utils.doctor import Check, check_provider, check_services, check_tools
@@ -91,7 +93,8 @@ def doctor(config: AppConfig, providers: tuple[str, ...], title: str, providers_
         click.echo(f"Working providers: {', '.join(working)}")
     else:
         click.secho("No provider can play right now.", fg="red")
-    if config.general.provider.value not in working and working:
+    default = config.general.provider
+    if default in names and default.value not in working and working:
         click.echo(
             f"Your default, {config.general.provider.value}, is failing; "
             "nviu will fall back to the next working one in fallback_providers."

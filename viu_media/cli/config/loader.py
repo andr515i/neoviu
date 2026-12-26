@@ -50,19 +50,26 @@ class ConfigLoader:
         click.echo(
             "[bold yellow]Welcome to nviu![/bold yellow] No configuration file found."
         )
+        import sys
+
         from InquirerPy import inquirer
 
         from .editor import InteractiveConfigEditor
         from .generate import generate_config_toml_from_app_model
 
-        choice = inquirer.select(  # type: ignore
-            message="How would you like to proceed?",
-            choices=[
-                "Use default settings (Recommended for new users)",
-                "Configure settings interactively",
-            ],
-            default="Use default settings (Recommended for new users)",
-        ).execute()
+        if not sys.stdin.isatty():
+            # Scripts, services and CI can't answer the prompt.
+            click.echo("No terminal to ask in; using the default settings.")
+            choice = "defaults"
+        else:
+            choice = inquirer.select(  # type: ignore
+                message="How would you like to proceed?",
+                choices=[
+                    "Use default settings (Recommended for new users)",
+                    "Configure settings interactively",
+                ],
+                default="Use default settings (Recommended for new users)",
+            ).execute()
 
         if "interactively" in choice:
             editor = InteractiveConfigEditor(AppConfig())
