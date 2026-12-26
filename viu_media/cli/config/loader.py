@@ -13,7 +13,7 @@ from ...core.exceptions import ConfigError
 
 logger = logging.getLogger(__name__)
 
-REMOVED_PROVIDERS = {"allanime", "animepahe", "nyaa", "yugen"}
+REMOVED_PROVIDERS = {"allanime", "animepahe", "anipub", "nyaa", "yugen"}
 REMOVED_SERVERS = {
     "sharepoint",
     "dropbox",

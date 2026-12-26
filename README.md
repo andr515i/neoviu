@@ -68,7 +68,7 @@ The archived repository can't accept fixes, so we forked it as nviu.
 We studied two actively maintained terminal anime clients to learn which sites still work and how they serve streams:
 
 - [ani-cli](https://github.com/pystardust/ani-cli) scrapes HiAnime. Its current search, episode, and server flow, including the ZokoAnime and MegaPlay embeds, is the basis of nviu's `hianime` provider.
-- [curd](https://github.com/Wraient/curd) supports several catalogues. Its AniPub provider, which pairs the anipub.xyz catalogue with MegaPlay streams, is the basis of nviu's `anipub` provider.
+- [curd](https://github.com/Wraient/curd) supports several catalogues. Its animex provider, which reads animex.one's catalogue and stream API, is the basis of nviu's `animex` provider.
 
 We also looked at [Seanime](https://github.com/5rahim/seanime), but it's a self-hosted media server rather than a streaming source, so it doesn't fit as a provider.
 
@@ -78,7 +78,7 @@ We then repaired AnimeUnity against its current site and removed every provider 
 
 ### What's Different From Viu
 
-- **Working providers:** `hianime` (the default), `anipub`, and `animeunity`. See [Providers and Live-Site Restrictions](#providers-and-live-site-restrictions).
+- **Working providers:** `hianime` (the default), `animex`, and `animeunity`. See [Providers and Live-Site Restrictions](#providers-and-live-site-restrictions).
 - **Config migration:** Saved configurations that select a removed provider or server switch to HiAnime and `TOP`, with a notice.
 - **Any video height:** The quality setting accepts values such as `800`. When the preferred height is unavailable, nviu plays the provider's top-ranked stream.
 - **Reliable playback:** MPV receives each provider header separately, and nviu reports MPV errors instead of ignoring them.
@@ -303,7 +303,7 @@ pkg install chafa
 # search for mpv or vlc (recommended, since has nicer ui)
 # the only limitation is currently its not possible to pass headers to the android players
 # through android intents
-# hianime and anipub streams need a Referer header, so use animeunity
+# hianime and animex streams need a Referer header, so use animeunity
 # (italian-language) for streaming on android
 # though this is not an issue when it comes to downloading ;)
 # if you have installed using 'pkg' uninstall it
@@ -522,14 +522,14 @@ HiAnime is the default provider. Use `--provider` to choose another supported so
 | Provider | Support |
 | --- | --- |
 | `hianime` | Uses ZokoAnime, with MegaPlay as a fallback. Supports sub/dub server selection, subtitles, and HLS resolutions such as 800p. |
-| `anipub` | Uses AniPub's catalogue and MegaPlay streams. Supports sub/dub selection, subtitles, and both current and legacy episode links. |
+| `animex` | Uses animex.one's catalogue and its `nero`, `yuki`, and `sora` hosts. Supports sub/dub selection, subtitles, and 1080p. Hosts whose video segments are refused are skipped automatically. |
 | `animeunity` | Supports search, episode listings, and MP4 streams from the Italian-language service. |
 
-AllAnime, AnimePahe, Nyaa, and Yugen have been removed rather than kept as non-working choices. When loading an older configuration, nviu replaces a removed provider with HiAnime and retired server preferences with `TOP`, and displays a migration notice. It leaves the file unchanged until you run `nviu config --update`; explicit command-line selections of removed providers are rejected.
+AllAnime, AnimePahe, AniPub, Nyaa, and Yugen have been removed rather than kept as non-working choices. When loading an older configuration, nviu replaces a removed provider with HiAnime and retired server preferences with `TOP`, and displays a migration notice. It leaves the file unchanged until you run `nviu config --update`; explicit command-line selections of removed providers are rejected.
 
-The HiAnime implementation independently follows the current protocols documented by [ani-cli](https://github.com/pystardust/ani-cli). AniPub follows the catalogue and MegaPlay protocols used by [curd's AniPub provider](https://github.com/Wraient/curd/tree/main/internal/providers/anipub), sharing the existing MegaPlay extractor with HiAnime. Neither requires additional runtime dependencies.
+The HiAnime implementation independently follows the current protocols documented by [ani-cli](https://github.com/pystardust/ani-cli). animex follows the catalogue and stream API used by [curd's animex provider](https://github.com/Wraient/curd/tree/main/internal/providers/animex). Neither requires additional runtime dependencies.
 
-Choose a provider explicitly when another site is unavailable. Episode ranges use zero-based indices, so `0:1` selects only the first episode:
+Choose a provider explicitly when another site is unavailable. Episode ranges use episode numbers, so `1` selects the first episode:
 
 ```bash
 nviu --provider hianime search -t "Naruto" -r "1"
@@ -537,8 +537,8 @@ nviu --provider hianime search -t "Naruto" -r "1"
 # Select the alternative HiAnime host explicitly.
 nviu --provider hianime --server megaplay search -t "Naruto" -r "1"
 
-# Use the additional AniPub catalogue, including dubbed episodes.
-nviu --provider anipub --translation-type dub search -t "Death Note" -r "1"
+# Use the animex catalogue, including dubbed episodes.
+nviu --provider animex --translation-type dub search -t "Death Note" -r "1"
 ```
 
 Quality preferences accept positive numeric values, including nonstandard upstream resolutions such as `--quality 800`. If the preferred quality is unavailable, nviu selects the provider's top-ranked stream without changing your saved preference.
@@ -584,7 +584,7 @@ Most settings in the config file can be temporarily overridden with command-line
 ```ini
 # [general] Section: Controls overall application behavior.
 [general]
-provider = hianime           ; Anime provider: hianime, anipub, animeunity.
+provider = hianime           ; Anime provider: hianime, animex, animeunity.
 selector = fzf               ; The interactive UI tool (fzf, rofi, default).
 preview = full               ; Preview type in selectors (full, text, image, none).
 image_renderer = icat        ; Tool for terminal image previews (icat, chafa).
@@ -692,7 +692,7 @@ nviu builds on the work of these projects:
 
 - **[Viu](https://github.com/viu-media/viu)** by [Benexl](https://github.com/Benexl) and its contributors is the foundation of nviu. The interactive TUI, AniList integration, local registry, downloader, and nearly everything outside the providers come from Viu, which is released under the Unlicense.
 - **[ani-cli](https://github.com/pystardust/ani-cli)** by [pystardust](https://github.com/pystardust) and its contributors documents the current HiAnime, ZokoAnime, and MegaPlay flow that the `hianime` provider follows.
-- **[curd](https://github.com/Wraient/curd)** by [Wraient](https://github.com/Wraient) and its contributors documents the AniPub catalogue and MegaPlay stream decryption that the `anipub` provider follows. curd's tracker model, which offers AniList, MyAnimeList, both, or local only with a login prompt on first run, inspired `nviu tracker`.
+- **[curd](https://github.com/Wraient/curd)** by [Wraient](https://github.com/Wraient) and its contributors documents the animex catalogue and stream API that the `animex` provider follows, and the MegaPlay stream decryption shared by the `hianime` provider. curd's tracker model, which offers AniList, MyAnimeList, both, or local only with a login prompt on first run, inspired `nviu tracker`.
 - **[Textual](https://github.com/Textualize/textual)** and **[textual-image](https://github.com/lnqs/textual-image)** power the grid interface.
 
 ani-cli and curd are licensed under GPL-3.0. nviu reimplements the site protocols they document and doesn't include their code. Thank you to everyone who builds and maintains these projects.

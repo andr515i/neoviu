@@ -16,7 +16,7 @@ from viu_media.core.config.model import GeneralConfig, StreamConfig
 from viu_media.libs.provider.anime.types import ProviderName
 
 
-@pytest.mark.parametrize("name", ["animeunity", "hianime", "anipub"])
+@pytest.mark.parametrize("name", ["animeunity", "hianime", "animex"])
 def test_supported_provider_names_remain_valid_configuration(name: str) -> None:
     config = AppConfig.model_validate({"general": {"provider": name}})
     assert config.general.provider.value == name

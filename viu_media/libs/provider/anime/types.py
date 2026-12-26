@@ -9,7 +9,7 @@ VideoQuality: TypeAlias = Annotated[str, StringConstraints(pattern=r"^[1-9]\d*$"
 # ENUMS
 class ProviderName(Enum):
     HIANIME = "hianime"
-    ANIPUB = "anipub"
+    ANIMEX = "animex"
     ANIMEUNITY = "animeunity"
 
 
@@ -19,6 +19,9 @@ class ProviderServer(Enum):
     VIXCLOUD = "vixcloud"
     ZOKOANIME = "zokoanime"
     MEGAPLAY = "megaplay"
+    NERO = "nero"
+    YUKI = "yuki"
+    SORA = "sora"
 
 
 class MediaTranslationType(Enum):

@@ -10,7 +10,9 @@ from viu_media.core.exceptions import ConfigError
 from viu_media.libs.provider.anime.types import ProviderName, ProviderServer
 
 
-@pytest.mark.parametrize("provider", ["allanime", "animepahe", "nyaa", "yugen"])
+@pytest.mark.parametrize(
+    "provider", ["allanime", "animepahe", "anipub", "nyaa", "yugen"]
+)
 def test_old_saved_provider_is_migrated_with_a_visible_notice(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], provider: str
 ) -> None:
